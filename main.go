@@ -73,9 +73,11 @@ type launcher struct {
 	shownAt     time.Time
 	trayClick   time.Time
 	recording   bool
+	edits       []lineEdit
 }
 
 func main() {
+	redirectCrashLog()
 	if !mygo.App.RequestSingleInstanceLock() {
 		return
 	}

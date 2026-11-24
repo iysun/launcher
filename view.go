@@ -8,6 +8,7 @@ import (
 )
 
 func (l *launcher) view(c *ui.Context) {
+	l.noteEmacsShortcut(c)
 	t := c.Theme()
 	root := c.Root()
 	if c.Vibrancy() {
@@ -40,7 +41,9 @@ func (l *launcher) view(c *ui.Context) {
 			ui.Text(c, "⌕").FontSize(20).TextColor(t.TextMuted)
 			in := ui.TextInputBase(c, &l.query).Bind(&l.input).Grow(1).FontSize(22).
 				Placeholder("输入关键词搜索, /help 获取帮助").Label("搜索")
-			in.OnTextKey(func(k ui.TextKey) bool { return l.onTextKey(in, k) })
+			// OnTextKey 在两帧之间触发，那时 in 已经失效。编辑留到这一帧再做。
+			l.applyPendingEdits(in)
+			in.OnTextKey(func(k ui.TextKey) bool { return l.onTextKey(k) })
 			if in.Submitted() {
 				l.flushAndOpen(false)
 			}

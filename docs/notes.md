@@ -18,3 +18,4 @@
 - [FilePlugin 同步遍历的访问上限兜底](notes/fileplugin-bounded-scan.md) — `@` 文件搜索为何用 kMaxVisit 封顶而非线程化
 - [Windows 10 上面板没有圆角](notes/win10-panel-corner.md) — DWM 圆角只在 Win11 生效，Win10 需自绘圆角卡片
 - [启动应用要打开 .lnk 而不是解析出的 exe](notes/launch-shortcut-workdir.md) — 直接启动 exe 会丢掉快捷方式的「起始位置」，Emacs 等程序启动目录不对
+- [OnTextKey 里不能用上一帧的 Element](notes/textkey-stale-element.md) — 搜索框按 Ctrl+A 等 Emacs 键会让进程直接退出

@@ -1,69 +1,126 @@
 package main
 
 import (
+	"math"
 	"unicode"
-	"unicode/utf8"
 
 	"github.com/egoist/mygo/ui"
 )
 
-func (l *launcher) onTextKey(in ui.Element, k ui.TextKey) bool {
+// lineEdit is an Emacs line-edit deferred from OnTextKey to the next frame.
+// OnTextKey runs between frames, where an Element from the last build panics.
+type lineEdit int
+
+const (
+	editBegin lineEdit = iota
+	editEnd
+	editFwd
+	editBack
+	editDel
+	editKill
+	editWordFwd
+	editWordBack
+	editWordDel
+)
+
+// noteEmacsShortcut records Alt word keys. On Windows those are treated as
+// text and never reach OnTextKey, but a shortcut registered on the frame
+// still sees them.
+func (l *launcher) noteEmacsShortcut(c *ui.Context) {
+	if c.Shortcut(ui.Alt, ui.KeyF) {
+		l.edits = append(l.edits, editWordFwd)
+	}
+	if c.Shortcut(ui.Alt, ui.KeyB) {
+		l.edits = append(l.edits, editWordBack)
+	}
+	if c.Shortcut(ui.Alt, ui.KeyD) {
+		l.edits = append(l.edits, editWordDel)
+	}
+}
+
+func (l *launcher) onTextKey(k ui.TextKey) bool {
 	if k.Key == ui.KeyEnter && (k.Mods == 0 || k.Mods == ui.Ctrl) {
 		l.flushAndOpen(k.Mods == ui.Ctrl)
 		return true
 	}
+	if op, ok := emacsEdit(k); ok {
+		l.edits = append(l.edits, op)
+		return true
+	}
+	return false
+}
+
+func emacsEdit(k ui.TextKey) (lineEdit, bool) {
 	if k.Mods == ui.Ctrl {
 		switch k.Key {
 		case ui.KeyA:
-			in.SetTextSelection(0, 0)
-			return true
+			return editBegin, true
 		case ui.KeyE:
-			n := utf8.RuneCountInString(k.Text())
-			in.SetTextSelection(n, n)
-			return true
+			return editEnd, true
 		case ui.KeyF:
-			_, caret := in.TextAnchorCaret()
-			in.SetTextSelection(caret+1, caret+1)
-			return true
+			return editFwd, true
 		case ui.KeyB:
-			_, caret := in.TextAnchorCaret()
-			if caret > 0 {
-				caret--
-			}
-			in.SetTextSelection(caret, caret)
-			return true
+			return editBack, true
 		case ui.KeyD:
-			l.deleteForward(in, k, 1)
-			return true
+			return editDel, true
 		case ui.KeyK:
-			_, caret := in.TextAnchorCaret()
-			in.ReplaceText(caret, utf8.RuneCountInString(k.Text()), "")
-			return true
+			return editKill, true
 		}
 	}
 	if k.Mods == ui.Alt {
 		switch k.Key {
 		case ui.KeyF:
-			_, caret := in.TextAnchorCaret()
-			next := nextWord(k.Text(), caret)
-			in.SetTextSelection(next, next)
-			return true
+			return editWordFwd, true
 		case ui.KeyB:
-			_, caret := in.TextAnchorCaret()
-			prev := prevWord(k.Text(), caret)
-			in.SetTextSelection(prev, prev)
-			return true
+			return editWordBack, true
 		case ui.KeyD:
-			_, caret := in.TextAnchorCaret()
-			in.ReplaceText(caret, nextWord(k.Text(), caret), "")
-			return true
+			return editWordDel, true
 		}
 	}
-	return false
+	return 0, false
 }
 
-func (l *launcher) deleteForward(in ui.Element, k ui.TextKey, n int) {
+func (l *launcher) applyPendingEdits(in ui.Element) {
+	if len(l.edits) == 0 || !in.Valid() {
+		return
+	}
+	ops := l.edits
+	l.edits = nil
+	for _, op := range ops {
+		l.applyEdit(in, op)
+	}
+}
+
+func (l *launcher) applyEdit(in ui.Element, op lineEdit) {
 	anchor, caret := in.TextAnchorCaret()
+	switch op {
+	case editBegin:
+		in.SetTextSelection(0, 0)
+	case editEnd:
+		in.SetTextSelection(math.MaxInt, math.MaxInt)
+	case editFwd:
+		in.SetTextSelection(caret+1, caret+1)
+	case editBack:
+		if caret > 0 {
+			caret--
+		}
+		in.SetTextSelection(caret, caret)
+	case editDel:
+		l.deleteSpan(in, anchor, caret, 1)
+	case editKill:
+		in.ReplaceText(caret, math.MaxInt, "")
+	case editWordFwd:
+		next := nextWord(l.query, caret)
+		in.SetTextSelection(next, next)
+	case editWordBack:
+		prev := prevWord(l.query, caret)
+		in.SetTextSelection(prev, prev)
+	case editWordDel:
+		in.ReplaceText(caret, nextWord(l.query, caret), "")
+	}
+}
+
+func (l *launcher) deleteSpan(in ui.Element, anchor, caret, n int) {
 	if anchor != caret {
 		lo, hi := anchor, caret
 		if lo > hi {
