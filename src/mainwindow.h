@@ -21,6 +21,7 @@ public:
     const QList<IPlugin *>& plugins() const { return m_plugins; }
 
 protected:
+    void showEvent(QShowEvent *e) override;
     void changeEvent(QEvent *e) override;
     bool eventFilter(QObject *obj, QEvent *e) override;
 
@@ -50,6 +51,7 @@ private:
     ResultDelegate    *m_delegate;
     UsageStore        *m_usage;
     AppSettings       *m_settings;
+    qint64            m_shownAt = 0;  // 最近一次 Show 的时间，用来忽略紧接着的失焦
     QString          m_pendingKeyword;  // 防抖期间暂存的查询词
     QList<IPlugin *> m_plugins;
 

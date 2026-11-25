@@ -18,6 +18,7 @@ public:
     QList<ResultItem> query(const QString &keyword) override;
     void              execute(const ResultItem &item) override;
     void              executeAlt(const ResultItem &item) override;  // Ctrl+Enter：复制路径
+    void              decorate(ResultItem &item) override;          // 只给即将显示的几条补图标
 
     void              reload() { loadApps(); }  // 供 CommandPlugin 的 /reload 命令触发
 
@@ -27,6 +28,7 @@ private:
 
     QFileSystemWatcher    *m_watcher;
     QTimer                *m_reloadTimer;  // 合并目录变更的突发事件，去抖后重扫
+    int                    m_scanGen = 0;  // 丢掉过期的后台扫描结果
     QList<ResultItem>      m_apps;         // 预加载，查询时只过滤
     QList<Pinyin::Result>  m_pinyins;      // 与 m_apps 并行，下标一一对应
 };

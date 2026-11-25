@@ -8,6 +8,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QtConcurrent>
 
 #ifdef Q_OS_WIN
 #  include <QFileIconProvider>
@@ -100,6 +101,17 @@ void AppPlugin::executeAlt(const ResultItem &item) {
         QGuiApplication::clipboard()->setText(item.action);
 }
 
+void AppPlugin::decorate(ResultItem &item) {
+#ifdef Q_OS_WIN
+    if (item.action.isEmpty() || !item.icon.isNull())
+        return;
+    static QFileIconProvider iconProvider;
+    item.icon = iconProvider.icon(QFileInfo(item.action));
+#else
+    Q_UNUSED(item);
+#endif
+}
+
 // ── 私有：预加载 ──────────────────────────────────────────────
 
 #ifdef Q_OS_WIN
@@ -128,7 +140,6 @@ static QString resolveLnk(const QString &lnkPath) {
 }
 
 static void scanDir(const QString &path, QList<ResultItem> &out, QStringList &watch) {
-    static QFileIconProvider iconProvider;  // QApplication 已存在，安全
     QDir dir(path);
     if (!dir.exists()) return;
     watch.append(path);  // 监听本目录，子目录新增/删除（即装卸应用）会触发重扫
@@ -142,29 +153,48 @@ static void scanDir(const QString &path, QList<ResultItem> &out, QStringList &wa
 
         item.action   = iconSrc;  // ShellExecuteW 对 exe 与 .lnk 均有效
         item.subtitle = iconSrc;  // 第二行显示真实路径
-        item.icon     = iconProvider.icon(QFileInfo(iconSrc));
         out.append(item);
     }
     for (const QString &sub : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
         scanDir(path + "/" + sub, out, watch);
 }
 
-void AppPlugin::loadApps() {
-    m_apps.clear();
-    m_pinyins.clear();
+struct AppScan {
+    QList<ResultItem> apps;
+    QStringList       watch;
+};
+
+static AppScan scanInstalled() {
+    AppScan scan;
     const bool comOk = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED));
     const QStringList roots = {
         QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation),
         "C:/ProgramData/Microsoft/Windows/Start Menu/Programs"
     };
-    QStringList watch;
     for (const QString &root : roots)
-        scanDir(root, m_apps, watch);
-    for (const ResultItem &app : m_apps)
-        m_pinyins.append(Pinyin::compute(app.title));
+        scanDir(root, scan.apps, scan.watch);
     if (comOk)
         CoUninitialize();
-    updateWatch(watch);
+    return scan;
+}
+
+void AppPlugin::loadApps() {
+    const int gen = ++m_scanGen;
+    // 解析 .lnk 走 COM。放在主线程、且事件循环还没转起来时，Shell 调用会一直等消息，
+    // 热键注册了也没人分发。放到后台线程，界面和热键先能用。
+    const auto future = QtConcurrent::run([this, gen] {
+        const AppScan scan = scanInstalled();
+        QMetaObject::invokeMethod(this, [this, gen, scan] {
+            if (gen != m_scanGen)
+                return;
+            m_apps = scan.apps;
+            m_pinyins.clear();
+            for (const ResultItem &app : m_apps)
+                m_pinyins.append(Pinyin::compute(app.title));
+            updateWatch(scan.watch);
+        }, Qt::QueuedConnection);
+    });
+    Q_UNUSED(future);
 }
 
 #else

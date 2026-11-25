@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <QApplication>
 #include <QCursor>
+#include <QDateTime>
 #include <QFutureWatcher>
 #include <QtConcurrentRun>
 #include <QFrame>
@@ -184,8 +185,16 @@ void MainWindow::centerOnScreen() {
     move(geo.left() + (geo.width() - kWidth) / 2, geo.top() + geo.height() / 4);
 }
 
+void MainWindow::showEvent(QShowEvent *e) {
+    m_shownAt = QDateTime::currentMSecsSinceEpoch();
+    QWidget::showEvent(e);
+}
+
 void MainWindow::changeEvent(QEvent *e) {
-    if (e->type() == QEvent::ActivationChange && !isActiveWindow())
+    // Show 之后 Windows 常常不立刻把前台交过来，失焦会马上到来。
+    // 这段时间里藏起来，看起来就像热键没反应。
+    if (e->type() == QEvent::ActivationChange && !isActiveWindow() &&
+        QDateTime::currentMSecsSinceEpoch() - m_shownAt >= 600)
         hide();
     QWidget::changeEvent(e);
 }
