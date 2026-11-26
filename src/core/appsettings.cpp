@@ -79,10 +79,13 @@ void AppSettings::load() {
 void AppSettings::applyAutostart(bool on) const {
 #ifdef Q_OS_WIN
     QSettings reg(kRunKey, QSettings::NativeFormat);
-    if (on)
-        reg.setValue(kAppName, QCoreApplication::applicationFilePath().replace("/", "\\"));
-    else
+    if (on) {
+        // 登录时带上参数，main 据此不弹出搜索框，只留托盘和热键。
+        const QString exe = QCoreApplication::applicationFilePath().replace("/", "\\");
+        reg.setValue(kAppName, QStringLiteral("\"%1\" --opened-at-login").arg(exe));
+    } else {
         reg.remove(kAppName);
+    }
 #else
     Q_UNUSED(on)
 #endif

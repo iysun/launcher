@@ -19,7 +19,7 @@
 | 文件搜索插件 | `@` 前缀触发，递归扫描用户目录（桌面/文档/下载/图片）做文件名模糊匹配；回车用默认程序打开，`Ctrl+Enter` 打开所在目录；**异步查询**（`QtConcurrent` 工作线程遍历 + 失效代次丢弃过期结果，不阻塞 UI），带访问数上限兜底，图标在主线程对展示项补齐 |
 | 网页搜索插件 | `?` 前缀触发，每个搜索引擎作为一条结果（Google / Bing / Baidu / GitHub）；回车默认浏览器打开；frecency 按引擎聚合，用多哪个自动排前 |
 | 系统托盘 | 启动后常驻托盘放大镜图标（QPainter 绘制，Catppuccin blue）；双击托盘图标等同全局热键（toggle 显示/隐藏）；右键菜单：显示/隐藏、退出 |
-| 设置界面 | `/settings` 命令打开；Catppuccin 风格自定义对话框（可拖拽标题栏，Esc 关闭）；三项配置持久化到 `settings.json`：① 全局热键（`HotkeyEdit` 低级钩子录制，支持 Alt+Space 等系统保留键）；② 开机自启动（Windows 写入 `HKCU\...\Run`）；③ 插件启用/禁用 |
+| 设置界面 | `/settings` 命令打开；Catppuccin 风格自定义对话框（可拖拽标题栏，Esc 关闭）；三项配置持久化到 `settings.json`：① 全局热键（`HotkeyEdit` 低级钩子录制，支持 Alt+Space 等系统保留键）；② 开机自启动（Windows 写入 `HKCU\...\Run`，登录启动时不弹出搜索框，只留托盘，等热键再唤起）；③ 插件启用/禁用 |
 
 ## 待实现
 

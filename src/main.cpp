@@ -47,7 +47,13 @@ int main(int argc, char *argv[]) {
         settingsDialog->activateWindow();
     });
 
-    win.show();
+    // 已开启自启动时重写注册表命令，让下次登录带上 --opened-at-login。
+    if (settings->autostart())
+        settings->setAutostart(true);
+    const bool openedAtLogin =
+        app.arguments().contains(QStringLiteral("--opened-at-login"));
+    if (!openedAtLogin)
+        win.show();
 
     return app.exec();
 }
