@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "core/appsettings.h"
+#include "core/winkeyhook.h"
 #include "core/usagestore.h"
 #include "ui/resultdelegate.h"
 #include <algorithm>
@@ -214,7 +215,11 @@ void MainWindow::switchInputLayout() {
     inputs[4].type = INPUT_KEYBOARD;
     inputs[4].ki.wVk = VK_LWIN;
     inputs[4].ki.dwFlags = KEYEVENTF_KEYUP;
+    // Win+Space 现在由 launcher 钩子占用为“唤起 launcher”，这里注入的 Win+Space
+    // 必须透传给系统用来切键盘布局
+    winKeyHookSetPassThroughWinSpace(true);
     SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
+    winKeyHookSetPassThroughWinSpace(false);
 }
 #endif
 

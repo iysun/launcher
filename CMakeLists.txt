@@ -30,6 +30,7 @@ qt_add_executable(launcher WIN32
     src/ui/settingsdialog.cpp
     src/ui/hotkeyedit.cpp
     src/ui/helpdialog.cpp
+    src/ui/workspaceswitcher.cpp
 )
 
 target_include_directories(launcher PRIVATE src)
@@ -37,7 +38,7 @@ target_link_libraries(launcher PRIVATE Qt6::Widgets Qt6::Concurrent qhotkey)
 
 # MinGW 不像 MSVC 自动链接 COM 库，需显式链接（IShellLink / CLSID_ShellLink）
 if(WIN32)
-    target_link_libraries(launcher PRIVATE ole32 oleaut32 uuid dwmapi)
+    target_link_libraries(launcher PRIVATE ole32 oleaut32 uuid dwmapi propsys shell32)
 endif()
 
 # ── 测试 ──────────────────────────────────────────────────────

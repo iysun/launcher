@@ -8,7 +8,8 @@
 |------|------|
 | 全局热键唤起 | `Alt+Space` 显示/隐藏窗口 |
 | 输入法布局切换（Windows） | 全局热键 `Ctrl+Space` 在系统英文键盘布局与中文输入法之间切换（等价 `Win+Space`）；主热键占用 `Ctrl+Space` 时不注册，让位主热键 |
-| 窗口操作（Windows） | 低级键盘钩子（Win+字母被系统占用，RegisterHotKey 注册不到）：`Win+T` 打开 WezTerm、`Win+Q` 关闭前台窗口、`Win+F` 最大化/还原前台窗口、`Win+H/J/K/L` 切换窗口（普通窗口按方向，全屏/最大化按稳定顺序循环：左/上=上一个、右/下=下一个）、`Win+Alt+L` 锁屏；启动时设 `DisableLockWorkstation=1` 让 `Win+L` 可用于聚焦右侧 |
+| 窗口操作（Windows） | 低级键盘钩子（Win+字母/空格被系统占用，RegisterHotKey 注册不到）：`Win+Space` 唤起/隐藏 launcher、`Win+T` 打开 WezTerm、`Win+Q` 关闭前台窗口、`Win+F` 最大化/还原前台窗口、`Win+H/L` 按任务栏图标从左到右切换窗口（左=上一个、右=下一个，按住连续切换，松键后弹出窗口图标列表）；`Win+J/K` 切换工作区（J=下一个/末尾新建，K=上一个）、`Win+Shift+J/K` 移动当前窗口到下一个/上一个工作区并跟随；切换/移动/切窗口时屏幕中央短暂弹出 GNOME Alt+Tab 风格的纯图标窗口切换列表（按任务栏图标顺序列出当前工作区的窗口，只显示图标，当前窗口高亮；空工作区显示“无窗口”；按住连续操作期间不弹，松键后才显示）、`Win+Shift+H/L` 左/右移动当前窗口的任务栏图标（按住可连续移动，图标跟手移动）、`Win+Alt+L` 锁屏；启动时设 `DisableLockWorkstation=1` 让 `Win+L` 可用于切换窗口 |
+| 任务栏顺序（Windows） | 以系统任务栏图标位置为准：Never combine 时直接按 `Window: 0x...` 对应窗口；合并模式按 `Appid:` 归组、同组窗口保持相对顺序；`Win+H/L`、`Win+Shift+H/L` 共用这份顺序 |
 | 无边框悬浮窗 | 居中显示，失焦自动隐藏，always-on-top |
 | 键盘导航 | ↑ ↓ 移动焦点，Enter 执行，Esc 关闭；Emacs 键位：`C-n`/`C-p` 上下选项（焦点留搜索框）、`C-g` 取消、`C-a`/`C-e` 行首尾、`C-f`/`C-b` 左右移、`C-d` 删后字符、`C-k` 删到行尾、`M-f`/`M-b` 按词左右移、`M-d` 删后一词 |
 | 应用搜索插件 | Windows 扫描 Start Menu `.lnk`，Linux 解析 `.desktop`；`QFileSystemWatcher` 监听扫描目录，装/卸应用后去抖重扫，免重启刷新 |
