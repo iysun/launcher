@@ -123,7 +123,7 @@ void HelpDialog::buildLayout() {
 #ifdef Q_OS_WIN
     cl->addWidget(row("Ctrl+Space",  "切换英文布局 / 中文输入法", content));
     cl->addWidget(row("Win+Space",   "唤起 / 隐藏 launcher", content));
-    cl->addWidget(row("Win+T",       "打开终端", content));
+    cl->addWidget(row("Win+T",       "打开内置终端 lterm", content));
     cl->addWidget(row("Win+Q",       "关闭当前窗口", content));
     cl->addWidget(row("Win+F",       "最大化 / 还原窗口", content));
     cl->addWidget(row("Win+H/L",     "按任务栏图标顺序切换窗口（左=上一个，右=下一个，按住连续）", content));

@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/lterm-16.png</file>
+        <file>icons/lterm-24.png</file>
+        <file>icons/lterm-32.png</file>
+        <file>icons/lterm-48.png</file>
+        <file>icons/lterm-64.png</file>
+        <file>icons/lterm-128.png</file>
+        <file>icons/lterm-256.png</file>
+        <file>icons/win-minimize.png</file>
+        <file>icons/win-maximize.png</file>
+        <file>icons/win-restore.png</file>
+        <file>icons/win-close.png</file>
+        <file>icons/win-close-hover.png</file>
+    </qresource>
+</RCC>

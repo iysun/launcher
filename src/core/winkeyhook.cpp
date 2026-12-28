@@ -4,7 +4,10 @@
 #ifdef Q_OS_WIN
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QMetaObject>
 #include <QProcess>
 #include <QSet>
@@ -95,6 +98,16 @@ void injectMenuMaskKey() {
 }
 
 void openTerminal() {
+    const QString own = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("lterm.exe"));
+    if (QFileInfo::exists(own)) {
+        QProcess::startDetached(own, {});
+        return;
+    }
+    const QString lterm = QStandardPaths::findExecutable(QStringLiteral("lterm.exe"));
+    if (!lterm.isEmpty()) {
+        QProcess::startDetached(lterm, {});
+        return;
+    }
     const QString exe = QStandardPaths::findExecutable(QStringLiteral("wezterm-gui.exe"));
     if (!exe.isEmpty()) {
         QProcess::startDetached(exe, {});

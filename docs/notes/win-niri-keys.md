@@ -8,7 +8,7 @@
 - 吞掉按键后系统会认为只按了 Win，松开 Win 时会弹开始菜单；需要在触发时注入一次未分配虚拟键 `VK 0xE8`（menu mask key），让系统认为发生过组合键。
 - `Win+L` 是系统底层保留的锁屏键，低级钩子也拦不住；必须设 `HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System\DisableLockWorkstation=1` 后才能用 L 做“聚焦右侧”。该策略也会让 `LockWorkStation()` 失效，所以 `Win+Alt+L` 锁屏时临时放开策略、锁完恢复。
 
-**正确做法**：`src/core/winkeyhook.cpp` 安装低级钩子，映射 `Win+Space/T/Q/F/H/L/J/K` 到对应动作；`Win+T` 优先启动 `wezterm-gui.exe`（回退 `wezterm start` / `wt` / `pwsh`）；`Win+Space` 经回调调用 `MainWindow::toggle()`（不再被系统输入法切换吃掉）。
+**正确做法**：`src/core/winkeyhook.cpp` 安装低级钩子，映射 `Win+Space/T/Q/F/H/L/J/K` 到对应动作；`Win+T` 优先启动 launcher.exe 同目录的内置终端 `lterm.exe`（独立 exe/进程；找不到再回退 `wezterm-gui.exe` / `wezterm start` / `wt` / `pwsh`，见 [lterm-terminal.md](lterm-terminal.md)）；`Win+Space` 经回调调用 `MainWindow::toggle()`（不再被系统输入法切换吃掉）。
 
 `Win+H/L` 以任务栏图标位置为准：用 UI Automation 读取 `Shell_TrayWnd` 下 `Appid:` 任务栏按钮的横坐标，窗口按对应 Appid 的横坐标稳定排序（同 Appid 的窗口保持相对顺序），`H` 取上一个、`L` 取下一个，不再按窗口屏幕坐标判断（全屏窗口全重叠时坐标法会失效）。
 
