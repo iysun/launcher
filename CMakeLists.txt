@@ -21,6 +21,7 @@ qt_add_executable(launcher WIN32
     src/core/pinyin_data.cpp
     src/core/usagestore.cpp
     src/core/appsettings.cpp
+    src/core/winkeyhook.cpp
     src/plugins/appplugin.cpp
     src/plugins/commandplugin.cpp
     src/plugins/fileplugin.cpp
@@ -36,7 +37,7 @@ target_link_libraries(launcher PRIVATE Qt6::Widgets Qt6::Concurrent qhotkey)
 
 # MinGW 不像 MSVC 自动链接 COM 库，需显式链接（IShellLink / CLSID_ShellLink）
 if(WIN32)
-    target_link_libraries(launcher PRIVATE ole32 oleaut32 uuid)
+    target_link_libraries(launcher PRIVATE ole32 oleaut32 uuid dwmapi)
 endif()
 
 # ── 测试 ──────────────────────────────────────────────────────

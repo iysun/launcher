@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "core/appsettings.h"
+#include "core/winkeyhook.h"
 #include "plugins/appplugin.h"
 #include "plugins/commandplugin.h"
 #include "plugins/fileplugin.h"
@@ -15,6 +16,7 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
     app.setApplicationName("launcher");  // 决定 usage.json / settings.json 目录，须早于 MainWindow
+    WinKeyHook winKeyHook;  // Windows：低级钩子承载 Win+F/T/Q/H/J/K/L（其他平台为空操作）
 
     auto *settings = new AppSettings;
     MainWindow win(settings);

@@ -122,6 +122,11 @@ void HelpDialog::buildLayout() {
     cl->addWidget(row("Alt+Space",   "唤起 / 隐藏", content));
 #ifdef Q_OS_WIN
     cl->addWidget(row("Ctrl+Space",  "切换英文布局 / 中文输入法", content));
+    cl->addWidget(row("Win+T",       "打开终端", content));
+    cl->addWidget(row("Win+Q",       "关闭当前窗口", content));
+    cl->addWidget(row("Win+F",       "最大化 / 还原窗口", content));
+    cl->addWidget(row("Win+H/J/K/L", "切换窗口（左/上=上一个，右/下=下一个）", content));
+    cl->addWidget(row("Win+Alt+L",   "锁屏", content));
 #endif
     cl->addWidget(row("Enter",       "执行选中项", content));
     cl->addWidget(row("Ctrl+Enter",  "次级动作（复制路径等）", content));
