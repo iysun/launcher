@@ -23,6 +23,10 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
 static constexpr int kWidth          = 620;
 static constexpr int kItemH          = 56;  // 须与 ResultDelegate::sizeHint 同步
 static constexpr int kSearchH        = 52;
@@ -44,10 +48,28 @@ MainWindow::MainWindow(AppSettings *settings, QWidget *parent)
     m_hotkey = new QHotkey(QKeySequence(hotkey), true, this);
     connect(m_hotkey, &QHotkey::activated, this, &MainWindow::toggle);
 
+#ifdef Q_OS_WIN
+    // Windows 下用 Ctrl+Space 在系统英文布局与中文输入法之间切换（等价 Win+Space）。
+    // 主热键占用 Ctrl+Space 时不注册，避免抢主热键。
+    const QKeySequence imeSeq(QStringLiteral("Ctrl+Space"));
+    m_imeHotkey = new QHotkey(imeSeq, false, this);
+    connect(m_imeHotkey, &QHotkey::activated, this, &MainWindow::switchInputLayout);
+    if (QKeySequence(hotkey) != imeSeq)
+        m_imeHotkey->setRegistered(true);
+#endif
+
     if (m_settings) {
         connect(m_settings, &AppSettings::hotkeyChanged, this, [this](const QString &seq) {
+#ifdef Q_OS_WIN
+            if (m_imeHotkey) m_imeHotkey->setRegistered(false);
+#endif
             m_hotkey->setRegistered(false);
             m_hotkey->setShortcut(QKeySequence(seq), true);
+#ifdef Q_OS_WIN
+            if (m_imeHotkey &&
+                QKeySequence(seq) != QKeySequence(QStringLiteral("Ctrl+Space")))
+                m_imeHotkey->setRegistered(true);
+#endif
         });
     }
 
@@ -174,6 +196,27 @@ void MainWindow::toggle() {
         m_search->setFocus();
     }
 }
+
+#ifdef Q_OS_WIN
+void MainWindow::switchInputLayout() {
+    // 热键触发时物理 Ctrl 仍按着，先注入抬起，否则 Win+Space 会带上 Ctrl
+    INPUT inputs[5] = {};
+    inputs[0].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = VK_LCONTROL;
+    inputs[0].ki.dwFlags = KEYEVENTF_KEYUP;
+    inputs[1].type = INPUT_KEYBOARD;
+    inputs[1].ki.wVk = VK_LWIN;
+    inputs[2].type = INPUT_KEYBOARD;
+    inputs[2].ki.wVk = VK_SPACE;
+    inputs[3].type = INPUT_KEYBOARD;
+    inputs[3].ki.wVk = VK_SPACE;
+    inputs[3].ki.dwFlags = KEYEVENTF_KEYUP;
+    inputs[4].type = INPUT_KEYBOARD;
+    inputs[4].ki.wVk = VK_LWIN;
+    inputs[4].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
+}
+#endif
 
 void MainWindow::centerOnScreen() {
     // 跟随光标所在屏（多屏场景），取不到再回退主屏

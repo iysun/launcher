@@ -12,6 +12,7 @@
 - [delegate 行高必须与列表 kItemH 同步](notes/delegate-itemheight-sync.md) — 改了 sizeHint 后弹窗高度被裁切或留白
 - [PowerShell 下 cmake 的 -D 参数必须整体加引号](notes/powershell-cmake-quoting.md) — 报 `Invalid ... value "3"`（3.5 被吞成 3）时看这篇
 - [Alt+Space 是 Windows 系统保留键](notes/altspace-reserved-key.md) — 全局热键注册失败（不崩溃仅无效）时回退 Ctrl+Space
+- [Windows 下用 Ctrl+Space 切换系统输入布局](notes/ime-layout-switch.md) — QHotkey 注册后注入 Win+Space 前必须先抬 Ctrl
 - [刚显示就失焦会把面板立刻藏起来](notes/show-blur-hides-panel.md) — 热键已注册但按下像没反应时看这篇
 - [启动扫描不能挡在事件循环之前](notes/startup-scan-before-event-loop.md) — 进程在、热键也注册了，按键仍完全没反应时看这篇
 - [查询防抖与异步接缝](notes/query-debounce-async-seam.md) — 为何 runQuery 现在同步执行、线程化推迟到 FilePlugin 落地

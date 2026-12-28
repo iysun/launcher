@@ -7,6 +7,7 @@
 | 功能 | 说明 |
 |------|------|
 | 全局热键唤起 | `Alt+Space` 显示/隐藏窗口 |
+| 输入法布局切换（Windows） | 全局热键 `Ctrl+Space` 在系统英文键盘布局与中文输入法之间切换（等价 `Win+Space`）；主热键占用 `Ctrl+Space` 时不注册，让位主热键 |
 | 无边框悬浮窗 | 居中显示，失焦自动隐藏，always-on-top |
 | 键盘导航 | ↑ ↓ 移动焦点，Enter 执行，Esc 关闭；Emacs 键位：`C-n`/`C-p` 上下选项（焦点留搜索框）、`C-g` 取消、`C-a`/`C-e` 行首尾、`C-f`/`C-b` 左右移、`C-d` 删后字符、`C-k` 删到行尾、`M-f`/`M-b` 按词左右移、`M-d` 删后一词 |
 | 应用搜索插件 | Windows 扫描 Start Menu `.lnk`，Linux 解析 `.desktop`；`QFileSystemWatcher` 监听扫描目录，装/卸应用后去抖重扫，免重启刷新 |

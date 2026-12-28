@@ -120,6 +120,9 @@ void HelpDialog::buildLayout() {
     // 快捷键
     cl->addWidget(sectionLabel("快捷键"));
     cl->addWidget(row("Alt+Space",   "唤起 / 隐藏", content));
+#ifdef Q_OS_WIN
+    cl->addWidget(row("Ctrl+Space",  "切换英文布局 / 中文输入法", content));
+#endif
     cl->addWidget(row("Enter",       "执行选中项", content));
     cl->addWidget(row("Ctrl+Enter",  "次级动作（复制路径等）", content));
     cl->addWidget(row("Esc / Ctrl+G","关闭", content));

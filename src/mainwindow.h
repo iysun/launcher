@@ -33,6 +33,7 @@ private slots:
 
 private:
     void   setupUi();
+    void   switchInputLayout();  // Windows：Ctrl+Space 切换英文布局 / 中文输入法
     QIcon  makeTrayIcon();
     void showResults(const QList<ResultItem> &items);
     void mergeAndShow();  // 合并 base+async → 排序 → 截断 → 主线程装饰 → 展示
@@ -46,6 +47,7 @@ private:
     QLineEdit         *m_search;
     QListWidget       *m_list;
     QHotkey           *m_hotkey;
+    QHotkey           *m_imeHotkey = nullptr;
     QSystemTrayIcon   *m_tray;
     QTimer            *m_queryTimer;
     ResultDelegate    *m_delegate;
